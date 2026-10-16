@@ -2,7 +2,7 @@
 
 
 <p align="center">
-  <img src="assets/logo.png" alt="CaixaBank Tech" width="280"/>
+  <img src="assets/logo_caixabanktech.png" alt="CaixaBank Tech" width="280"/>
 </p>
 
 **Student Lab – CaixaBank Tech**
