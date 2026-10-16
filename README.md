@@ -114,5 +114,5 @@ La seqüència d'etapes resultants s'exportarà a `output/migration_plan.json` a
 ---
 
 ## 👥 Membres de l'Equip
-- **Nom de l'estudiant 1** ([@usuari_github_1](https://github.com/))
+- **Nom de l'estudiant 1** ([@cescfeliu](https://github.com/cescfeliu))
 - **Nom de l'estudiant 2** ([@usuari_github_2](https://github.com/))
