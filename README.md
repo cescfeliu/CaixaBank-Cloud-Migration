@@ -1,5 +1,6 @@
 # Estratègia d'Optimització per a la Migració al Cloud
 
+
 <p align="center">
   <img src="assets/logo_caixabanktech.png" alt="CaixaBank Tech" width="280"/>
 </p>
