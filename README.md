@@ -2,21 +2,8 @@
 
 
 <p align="center">
-  <picture>
-    <source
-      media="(prefers-color-scheme: dark)"
-      srcset="assets/logo_caixabanktech_dark.png"
-    />
-    <source
-      media="(prefers-color-scheme: light)"
-      srcset="assets/logo_caixabanktech_light.png"
-    />
-    <img
-      src="assets/logo_caixabanktech_light.png"
-      alt="CaixaBank Tech"
-      width="280"
-    />
-  </picture>
+  <img src="assets/logo_caixabanktech_light.png#gh-light-mode-only" alt="CaixaBank Tech" width="280" />
+  <img src="assets/logo_caixabanktech_dark.png#gh-dark-mode-only" alt="CaixaBank Tech" width="280" />
 </p>
 
 
