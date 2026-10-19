@@ -2,8 +2,23 @@
 
 
 <p align="center">
-  <img src="assets/logo_caixabanktech.png" alt="CaixaBank Tech" width="280"/>
+  <picture>
+    <source
+      media="(prefers-color-scheme: dark)"
+      srcset="assets/logo_caixabanktech_dark.png"
+    />
+    <source
+      media="(prefers-color-scheme: light)"
+      srcset="assets/logo_caixabanktech_light.png"
+    />
+    <img
+      src="assets/logo_caixabanktech_light.png"
+      alt="CaixaBank Tech"
+      width="280"
+    />
+  </picture>
 </p>
+
 
 **Student Lab – CaixaBank Tech**
 Aquest repositori conté la solució tècnica al repte d'arquitectura de sistemes i optimització combinatòria proposat per **CaixaBank Tech**. L'objectiu és planificar la migració d'una infraestructura tecnològica distribuïda des d'un entorn físic (*on-premise*) cap a una arquitectura de núvol (*cloud*), minimitzant el nombre de fases d'execució i garantint la continuïtat de servei sense superar els llindars crítics de latència.
