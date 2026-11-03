@@ -122,4 +122,4 @@ La seqüència d'etapes resultants s'exportarà a `output/migration_plan.json` a
 
 ## 👥 Membres de l'Equip
 - **Cesc Feliu** ([@cescfeliu](https://github.com/cescfeliu))
-- **Júlia Tobaruela** ([@usuari_github_2](https://github.com/))
+- **Júlia Tobaruela** ([@usuari_github_2](https://github.com/juliatobaruelag))
