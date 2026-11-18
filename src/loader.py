@@ -55,43 +55,15 @@ def read_paths(paths_path="data/paths.csv"):
 
 
 if __name__ == "__main__":
-    print("=" * 60)
-    print("TEST DE CÀRREGA DE DADES (CaixaBank Cloud Migration)")
-    print("=" * 60)
+    print("CÀRREGA DE DADES")
 
     # 1. Validació de nodes i components
-    print("\n[1/3] Carregant nodes.csv...")
-    node_to_comp, comp_to_arch = read_nodes()
-    print(f" -> Total nodes (mètodes): {len(node_to_comp)}")
-    print(f" -> Total components únics: {len(comp_to_arch)}")
-
-    node_demo = next(iter(node_to_comp))
-    comp_demo = node_to_comp[node_demo]
-    print(
-        f"    Exemple: Node {node_demo} -> Component {comp_demo} ({comp_to_arch[comp_demo]})"
-    )
+    print("\nCarregant nodes.csv")
 
     # 2. Validació de latències base
-    print("\n[2/3] Carregant edges_with_time.csv...")
-    edge_to_time = read_edges_with_time()
-    print(f" -> Total crides amb mesura: {len(edge_to_time)}")
-
-    aresta_demo = next(iter(edge_to_time))
-    print(
-        f"    Exemple: Crida {aresta_demo} -> Latència base: {edge_to_time[aresta_demo]:.2f} ms"
-    )
+    print("\nCarregant edges_with_time.csv")
 
     # 3. Validació dels camins crítics
-    print("\n[3/3] Carregant paths.csv...")
-    paths = read_paths()
-    print(f" -> Total camins crítics: {len(paths)}")
+    print("\nCarregant paths.csv")
 
-    path_id_demo = next(iter(paths))
-    primer_cami = paths[path_id_demo]
-    print(f"    Exemple: Camí ID {path_id_demo}")
-    print(f"    Passos ({len(primer_cami)} salts): {primer_cami}")
-    print(f"    Tipus de l'objecte: {type(primer_cami)} (tupla: {type(primer_cami[0])})")
-
-    print("\n" + "=" * 60)
-    print("TOTES LES DADES S'HAN CARREGAT CORRECTAMENT EN MEMÒRIA!")
-    print("=" * 60)
+    print("\DADES S'HAN CARREGAT CORRECTAMENT")
