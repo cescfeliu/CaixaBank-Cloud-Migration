@@ -11,7 +11,7 @@ def build_contracted_graph(node_to_comp, comp_to_arch, edge_to_time, paths, time
     # 1. Identificar todos los componentes que empiezan en 'on-prem'
     all_onprem_comps = {
         comp for comp, arch in comp_to_arch.items()
-        if str(arch).strip().lower() == "on-prem"
+        if str(arch) == "on-prem"
     }
 
     compacted_paths = []

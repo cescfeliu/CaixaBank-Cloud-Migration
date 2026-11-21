@@ -8,7 +8,7 @@ MAX_WAVE_SIZE = 5
 
 def compute_path_latency(path_data: dict, comp_to_arch: dict[int, str]) -> float:
     """Calcula la latència actual (en ms) d'un camí compactat."""
-    latency = path_data["base_time"]
+    latency = path_data["base_time"] #suma fixa de temps del cami
     for (u, v), weight in path_data["comp_edges"].items():
         if comp_to_arch[u] != comp_to_arch[v]:
             latency += weight * CROSSING_PENALTY_MS
