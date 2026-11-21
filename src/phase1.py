@@ -30,9 +30,10 @@ def get_violated_paths(
 def phase1_repair_violations(
     compact_paths: dict[int, dict],
     comp_to_arch: dict[int, str],
-    migration_plan: list[dict],
+    
 ) -> tuple[list[dict], dict[int, str]]:
     """Fase 1: Elimina les violacions inicials (> 150 ms) triant components d'un en un."""
+    migration_plan = []
     while True:
         violated_paths = get_violated_paths(compact_paths, comp_to_arch)
         if not violated_paths:
@@ -104,7 +105,7 @@ if __name__ == "__main__":
 
     print(f"Violacions inicials (> {SLA_LIMIT_MS} ms): {len(get_violated_paths(compact_paths, comp_to_arch))}")
 
-    plan, comp_to_arch = phase1_repair_violations(compact_paths, comp_to_arch, [])
+    plan, comp_to_arch = phase1_repair_violations(compact_paths, comp_to_arch)
 
     print(f"Etapes executades a la Fase 1: {len(plan)}")
     print(f"Violacions finals (> {SLA_LIMIT_MS} ms): {len(get_violated_paths(compact_paths, comp_to_arch))}")
