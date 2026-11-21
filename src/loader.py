@@ -40,19 +40,18 @@ def read_edges_with_time(edges_with_time_path="data/edges_with_time.csv"):
     return edge_to_time
 
 
-def read_paths(paths_path="data/paths.csv"):
+def read_paths(paths_path: str = "data/paths.csv") -> dict[int, list[tuple[int, int]]]:
     df_paths = pd.read_csv(paths_path)
-
     paths = {}
 
     for fila in df_paths.itertuples():
-        # ast.literal_eval analitza la cadena i la transforma en una llista real de tuples
-        llista_arestes = ast.literal_eval(fila.full_path)
-
-        paths[fila.Index] = llista_arestes
+        raw_edges = ast.literal_eval(fila.full_path)
+        # Ignoramos separadores (-1, -1) manteniendo el resto de la traza intacta
+        clean_edges = [(u, v) for u, v in raw_edges if u != -1 and v != -1]
+        paths[fila.Index] = clean_edges
 
     return paths
-
+    
 
 if __name__ == "__main__":
     print("CÀRREGA DE DADES")
