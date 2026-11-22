@@ -10,7 +10,7 @@ def phase3_migrate_isolated(
     comp_to_arch: dict[str, str],
     migration_plan: list[dict] | None = None,
 ) -> tuple[list[dict], dict[str, str]]:
-    """Fase 3: Empaqueta els components aïllats restants de 5 en 5 sense alterar la latència."""
+    """Fase 3: Rellena huecos (< 5) en etapas previas y empaqueta el resto de 5 en 5."""
     if migration_plan is None:
         migration_plan = []
 
@@ -22,29 +22,43 @@ def phase3_migrate_isolated(
     if not remaining_isolated:
         return migration_plan, comp_to_arch
 
-    # La latència màxima ja no canviarà perquè aquests components no toquen cap camí
-    current_max_lat = round(
-        max(compute_path_latency(p, comp_to_arch) for p in compacted_paths), 2
-    )
+    # 1. BACKFILLING: Rellenar etapas previas (Fase 1 y Fase 2) con menos de 5 componentes
+    idx = 0
+    for stage in migration_plan:
+        if idx >= len(remaining_isolated):
+            break
 
-    # Tallem la llista en onades de 5 components (MAX_WAVE_SIZE)
-    for i in range(0, len(remaining_isolated), MAX_WAVE_SIZE):
-        wave = remaining_isolated[i : i + MAX_WAVE_SIZE]
+        free_slots = MAX_WAVE_SIZE - len(stage["components"])
+        if free_slots > 0:
+            fillers = remaining_isolated[idx : idx + free_slots]
+            stage["components"].extend(fillers)
+            for c in fillers:
+                comp_to_arch[c] = "cloud"
+            idx += len(fillers)
 
-        for c in wave:
-            comp_to_arch[c] = "cloud"
-
-        migration_plan.append(
-            {
-                "stage": len(migration_plan) + 1,
-                "phase": "Phase 3 - Isolated Batch Packing",
-                "components": wave,
-                "max_latency_ms": current_max_lat,
-            }
+    # 2. BATCH PACKING: Empaquetar los aislados que aún queden en nuevas ondas de 5
+    leftover_isolated = remaining_isolated[idx:]
+    if leftover_isolated:
+        current_max_lat = round(
+            max(compute_path_latency(p, comp_to_arch) for p in compacted_paths), 2
         )
 
-    return migration_plan, comp_to_arch
+        for i in range(0, len(leftover_isolated), MAX_WAVE_SIZE):
+            wave = leftover_isolated[i : i + MAX_WAVE_SIZE]
 
+            for c in wave:
+                comp_to_arch[c] = "cloud"
+
+            migration_plan.append(
+                {
+                    "stage": len(migration_plan) + 1,
+                    "phase": "Phase 3 - Isolated Batch Packing",
+                    "components": wave,
+                    "max_latency_ms": current_max_lat,
+                }
+            )
+
+    return migration_plan, comp_to_arch
 
 if __name__ == "__main__":
     node_to_comp, comp_to_arch, edge_to_time, paths = load_dataset()
