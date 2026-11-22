@@ -72,7 +72,7 @@ if __name__ == "__main__":
 
     plan, comp_to_arch = phase1_repair_violations(compacted_paths, comp_to_arch)
     plan, comp_to_arch = phase2_migrate_critical(
-        compacted_paths, critical_comps, best_friends, comp_to_arch, plan
+        compacted_paths, critical_comps, best_friends, comp_to_arch, plan, isolated_comps
     )
     etapes_abans = len(plan)
 
