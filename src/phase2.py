@@ -2,16 +2,22 @@ from src.loader import load_dataset
 from src.graph import build_contracted_graph
 from src.phase1 import (
     SLA_LIMIT_MS,
+    CROSSING_PENALTY_MS,
     MAX_WAVE_SIZE,
     compute_path_latency,
     phase1_repair_violations,
 )
 
 
-def is_system_safe(compacted_paths: list[dict], comp_to_arch: dict[str, str]) -> bool:
-    """Comprova que cap camí compactat superi els 150 ms."""
+def is_system_safe(
+    compacted_paths: list[dict],
+    comp_to_arch: dict[str, str],
+    sla_limit_ms: float = SLA_LIMIT_MS,
+    penalty_ms: float = CROSSING_PENALTY_MS,
+) -> bool:
+    """Comprova que cap camí compactat superi el llindar d'SLA."""
     for path_data in compacted_paths:
-        if compute_path_latency(path_data, comp_to_arch) > SLA_LIMIT_MS:
+        if compute_path_latency(path_data, comp_to_arch, penalty_ms) > sla_limit_ms:
             return False
     return True
 
@@ -23,9 +29,12 @@ def phase2_migrate_critical(
     comp_to_arch: dict[str, str],
     migration_plan: list[dict] | None = None,
     isolated_comps: list[str] | None = None,
+    max_wave_size: int = MAX_WAVE_SIZE,
+    sla_limit_ms: float = SLA_LIMIT_MS,
+    penalty_ms: float = CROSSING_PENALTY_MS,
 ) -> tuple[list[dict], dict[str, str]]:
-    """Fase 2: Migra la resta de components crítics sense trencar mai el límit de 150 ms,
-    aprofitant etapes incompletes (< 5) per afegir-hi components aïllats."""
+    """Fase 2: Migra la resta de components crítics sense trencar mai el límit d'SLA,
+    aprofitant etapes incompletes (< max_wave_size) per afegir-hi components aïllats."""
     if migration_plan is None:
         migration_plan = []
 
@@ -73,9 +82,9 @@ def phase2_migrate_critical(
             on_prem_friends = [
                 f for f in best_friends.get(seed, []) if comp_to_arch[f] == "on-prem"
             ]
-            full_group = [seed] + on_prem_friends[: MAX_WAVE_SIZE - 1]
+            full_group = [seed] + on_prem_friends[: max_wave_size - 1]
 
-            # Lookahead: provem grups de 5 fins a 1 fins trobar el més gran que no passi de 150 ms
+            # Lookahead: provem grups de max_wave_size fins a 1 fins trobar el més gran que no passi de sla_limit_ms
             for size in range(len(full_group), 0, -1):
                 candidate_wave = full_group[:size]
 
@@ -83,9 +92,9 @@ def phase2_migrate_critical(
                 for c in candidate_wave:
                     comp_to_arch[c] = "cloud"
 
-                if is_system_safe(compacted_paths, comp_to_arch):
-                    # Si l'etapa té menys de 5 components, afegim components aïllats per aprofitar-la
-                    free_slots = MAX_WAVE_SIZE - len(candidate_wave)
+                if is_system_safe(compacted_paths, comp_to_arch, sla_limit_ms, penalty_ms):
+                    # Si l'etapa té menys de max_wave_size components, afegim components aïllats per aprofitar-la
+                    free_slots = max_wave_size - len(candidate_wave)
                     if free_slots > 0 and isolated_comps:
                         while iso_idx < len(isolated_comps) and free_slots > 0:
                             iso_c = isolated_comps[iso_idx]
@@ -97,7 +106,7 @@ def phase2_migrate_critical(
 
                     # El moviment és segur: consolidem l'etapa al pla de migració
                     max_lat_after = max(
-                        compute_path_latency(p, comp_to_arch) for p in compacted_paths
+                        compute_path_latency(p, comp_to_arch, penalty_ms) for p in compacted_paths
                     )
                     migration_plan.append(
                         {
@@ -110,21 +119,21 @@ def phase2_migrate_critical(
                     wave_found = True
                     break
                 else:
-                    # Rollback: algun camí ha passat de 150 ms, desfem el moviment i provem amb menys
+                    # Rollback: algun camí ha passat de sla_limit_ms, desfem el moviment i provem amb menys
                     for c in candidate_wave:
                         comp_to_arch[c] = "on-prem"
 
             if wave_found:
                 break
 
-        # Si cap moviment individual manté <= 150 ms, movem el millor candidat d'un en un per desbloquejar
+        # Si cap moviment individual manté <= sla_limit_ms, movem el millor candidat d'un en un per desbloquejar
         if not wave_found:
             best_fallback = ranked_candidates[0]
             comp_to_arch[best_fallback] = "cloud"
             candidate_wave = [best_fallback]
 
             # Aprofitem també l'etapa de fallback amb components aïllats
-            free_slots = MAX_WAVE_SIZE - len(candidate_wave)
+            free_slots = max_wave_size - len(candidate_wave)
             if free_slots > 0 and isolated_comps:
                 while iso_idx < len(isolated_comps) and free_slots > 0:
                     iso_c = isolated_comps[iso_idx]
@@ -135,7 +144,7 @@ def phase2_migrate_critical(
                         free_slots -= 1
 
             max_lat_after = max(
-                compute_path_latency(p, comp_to_arch) for p in compacted_paths
+                compute_path_latency(p, comp_to_arch, penalty_ms) for p in compacted_paths
             )
             migration_plan.append(
                 {

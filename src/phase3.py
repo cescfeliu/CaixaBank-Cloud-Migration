@@ -1,6 +1,11 @@
 from src.loader import load_dataset
 from src.graph import build_contracted_graph
-from src.phase1 import MAX_WAVE_SIZE, compute_path_latency, phase1_repair_violations
+from src.phase1 import (
+    MAX_WAVE_SIZE,
+    CROSSING_PENALTY_MS,
+    compute_path_latency,
+    phase1_repair_violations,
+)
 from src.phase2 import phase2_migrate_critical
 
 
@@ -9,8 +14,10 @@ def phase3_migrate_isolated(
     isolated_comps: list[str],
     comp_to_arch: dict[str, str],
     migration_plan: list[dict] | None = None,
+    max_wave_size: int = MAX_WAVE_SIZE,
+    penalty_ms: float = CROSSING_PENALTY_MS,
 ) -> tuple[list[dict], dict[str, str]]:
-    """Fase 3: Rellena huecos (< 5) en etapas previas y empaqueta el resto de 5 en 5."""
+    """Fase 3: Rellena huecos (< max_wave_size) en etapas previas y empaqueta el resto de max_wave_size en max_wave_size."""
     if migration_plan is None:
         migration_plan = []
 
@@ -22,13 +29,13 @@ def phase3_migrate_isolated(
     if not remaining_isolated:
         return migration_plan, comp_to_arch
 
-    # 1. BACKFILLING: Rellenar etapas previas (Fase 1 y Fase 2) con menos de 5 componentes
+    # 1. BACKFILLING: Rellenar etapas previas (Fase 1 y Fase 2) con menos de max_wave_size componentes
     idx = 0
     for stage in migration_plan:
         if idx >= len(remaining_isolated):
             break
 
-        free_slots = MAX_WAVE_SIZE - len(stage["components"])
+        free_slots = max_wave_size - len(stage["components"])
         if free_slots > 0:
             fillers = remaining_isolated[idx : idx + free_slots]
             stage["components"].extend(fillers)
@@ -36,15 +43,15 @@ def phase3_migrate_isolated(
                 comp_to_arch[c] = "cloud"
             idx += len(fillers)
 
-    # 2. BATCH PACKING: Empaquetar los aislados que aún queden en nuevas ondas de 5
+    # 2. BATCH PACKING: Empaquetar los aislados que aún queden en nuevas ondas de max_wave_size
     leftover_isolated = remaining_isolated[idx:]
     if leftover_isolated:
         current_max_lat = round(
-            max(compute_path_latency(p, comp_to_arch) for p in compacted_paths), 2
+            max(compute_path_latency(p, comp_to_arch, penalty_ms) for p in compacted_paths), 2
         )
 
-        for i in range(0, len(leftover_isolated), MAX_WAVE_SIZE):
-            wave = leftover_isolated[i : i + MAX_WAVE_SIZE]
+        for i in range(0, len(leftover_isolated), max_wave_size):
+            wave = leftover_isolated[i : i + max_wave_size]
 
             for c in wave:
                 comp_to_arch[c] = "cloud"

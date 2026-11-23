@@ -6,23 +6,28 @@ CROSSING_PENALTY_MS = 30.0
 MAX_WAVE_SIZE = 5
 
 
-def compute_path_latency(path_data: dict, comp_to_arch: dict[int, str]) -> float:
+def compute_path_latency(
+    path_data: dict, comp_to_arch: dict[int, str], penalty_ms: float = CROSSING_PENALTY_MS
+) -> float:
     """Calcula la latència actual (en ms) d'un camí compactat."""
     latency = path_data["base_latency"] #suma fixa de temps del cami
     for (u, v), weight in path_data["transitions"].items():        
         if comp_to_arch[u] != comp_to_arch[v]:
-            latency += weight * CROSSING_PENALTY_MS
+            latency += weight * penalty_ms
     return latency
 
 
 def get_violated_paths(
-    compacted_paths: list[dict], comp_to_arch: dict[int, str]
+    compacted_paths: list[dict],
+    comp_to_arch: dict[int, str],
+    sla_limit_ms: float = SLA_LIMIT_MS,
+    penalty_ms: float = CROSSING_PENALTY_MS,
 ) -> list[tuple[dict, float]]:
     """Retorna {path_id: latencia_ms} només dels camins que superen els 150 ms."""
     violated = []
     for path_data in compacted_paths:
-        lat = compute_path_latency(path_data, comp_to_arch)
-        if lat > SLA_LIMIT_MS:
+        lat = compute_path_latency(path_data, comp_to_arch, penalty_ms)
+        if lat > sla_limit_ms:
             violated.append((path_data, lat))
     return violated
 
@@ -31,27 +36,30 @@ def phase1_repair_violations(
     compacted_paths: list[dict],
     comp_to_arch: dict[int, str],
     migration_plan: list[dict] | None = None,
+    max_wave_size: int = MAX_WAVE_SIZE,
+    sla_limit_ms: float = SLA_LIMIT_MS,
+    penalty_ms: float = CROSSING_PENALTY_MS,
 ) -> tuple[list[dict], dict[int, str]]:
     """Fase 1: Elimina les violacions inicials (> 150 ms) triant components d'un en un."""
     if migration_plan is None:
         migration_plan = []
     while True:
-        violated_paths = get_violated_paths(compacted_paths, comp_to_arch)
+        violated_paths = get_violated_paths(compacted_paths, comp_to_arch, sla_limit_ms, penalty_ms)
         if not violated_paths:
             break  # Tots els camins estan <= 150 ms
 
         wave_components = []
 
-        # Omplim l'onada triant fins a 5 components d'un en un (recalculant a cada pas)
-        for _ in range(MAX_WAVE_SIZE):
-            violated_paths = get_violated_paths(compacted_paths, comp_to_arch)
+        # Omplim l'onada triant fins a max_wave_size components d'un en un (recalculant a cada pas)
+        for _ in range(max_wave_size):
+            violated_paths = get_violated_paths(compacted_paths, comp_to_arch, sla_limit_ms, penalty_ms)
             if not violated_paths:
                 break
 
             # Calculem la puntuació voraç (greedy score) dels components on-prem
             scores: dict[int, float] = {}
             for path_data, current_lat in violated_paths:
-                severity = current_lat - SLA_LIMIT_MS
+                severity = current_lat - sla_limit_ms
 
                 for (u, v), weight in path_data["transitions"].items():
                     arch_u, arch_v = comp_to_arch[u], comp_to_arch[v]
@@ -84,7 +92,7 @@ def phase1_repair_violations(
             break
 
         max_lat_after = max(
-            compute_path_latency(p, comp_to_arch) for p in compacted_paths
+            compute_path_latency(p, comp_to_arch, penalty_ms) for p in compacted_paths
         )
         migration_plan.append(
             {
