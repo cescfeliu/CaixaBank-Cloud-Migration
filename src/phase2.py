@@ -74,19 +74,20 @@ def phase2_migrate_critical(
         ranked_candidates = sorted(
             remaining_on_prem, key=lambda c: scores[c], reverse=True
         )
-        # indico lo que ordeno, criterio ordenacion, indico ordenacion de mayor a menor
+        # indico lo que ordeno, criterio ordenacion, ind ico ordenacion de mayor a menor
 
         wave_found = False
 
         # Provem cada candidat juntament amb els seus millors amics que encara siguin a on-prem
+        #
         for seed in ranked_candidates:
             on_prem_friends = [ # cojemos amigos on prem de el componente que tenga mayor puntuacion
-                f for f in best_friends.get(seed, []) if comp_to_arch[f] == "on-prem"
+                f for f in best_friends.get(seed) if comp_to_arch[f] == "on-prem"
             ]
             full_group = [seed] + on_prem_friends[: max_wave_size - 1] 
 
             # Lookahead: provem grups de max_wave_size fins a 1 fins trobar el més gran que no passi de sla_limit_ms
-            for size in range(len(full_group), 0, -1):
+            for size in range(len(full_group), 0, -1): #empezamos con el grupo completo de 5 y vamos decrementando
                 candidate_wave = full_group[:size]
 
                 # Movem virtualment el grup al cloud per comprovar si la latència aguanta
