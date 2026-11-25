@@ -27,7 +27,7 @@ def main(
     start_time = time.time()
 
     print("=" * 65)
-    print("🚀 PIPELINE D'OPTIMITZACIÓ PER A LA MIGRACIÓ AL CLOUD")
+    print("PIPELINE D'OPTIMITZACIÓ PER A LA MIGRACIÓ AL CLOUD")
     print("   CaixaBank Tech - Student Lab")
     print("=" * 65)
 

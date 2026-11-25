@@ -40,12 +40,12 @@ def phase2_migrate_critical(
 
     iso_idx = 0
 
-    # Precalculem el pes total de connexions entre cada parella de components crítics
-    comp_edges: dict[str, dict[str, int]] = {c: {} for c in critical_comps}
+    # Precalculem el num total de connexions entre cada parella de components crítics
+    comp_edges: dict[str, dict[str, int]] = {c: {} for c in critical_comps} # per cada component critic creem una entrada al diccionari, on c es la clau
     for path_data in compacted_paths:
         for (u, v), weight in path_data["transitions"].items():
             if u in comp_edges:
-                comp_edges[u][v] = comp_edges[u].get(v, 0) + weight
+                comp_edges[u][v] = comp_edges[u].get(v, 0) + weight #sumem el numero de cops que un crida a l'altre
             if v in comp_edges:
                 comp_edges[v][u] = comp_edges[v].get(u, 0) + weight
 
@@ -57,11 +57,11 @@ def phase2_migrate_critical(
         if not remaining_on_prem:
             break  # Tots els components crítics ja són al cloud
 
-        # Calculem la puntuació voraç (greedy score) dels components crítics on-prem
+        # Calculem la puntuació greedy dels components crítics on-prem
         scores: dict[str, int] = {}
         for comp in remaining_on_prem:
             score = 0
-            for nbr, weight in comp_edges.get(comp, {}).items():
+            for nbr, weight in comp_edges.get(comp).items():
                 # Si parla amb cloud -> suma punts (estalvia salts de xarxa)
                 # Si parla amb on-prem -> resta punts (crea salts nous)
                 if comp_to_arch[nbr] == "cloud":
@@ -74,15 +74,16 @@ def phase2_migrate_critical(
         ranked_candidates = sorted(
             remaining_on_prem, key=lambda c: scores[c], reverse=True
         )
+        # indico lo que ordeno, criterio ordenacion, indico ordenacion de mayor a menor
 
         wave_found = False
 
         # Provem cada candidat juntament amb els seus millors amics que encara siguin a on-prem
         for seed in ranked_candidates:
-            on_prem_friends = [
+            on_prem_friends = [ # cojemos amigos on prem de el componente que tenga mayor puntuacion
                 f for f in best_friends.get(seed, []) if comp_to_arch[f] == "on-prem"
             ]
-            full_group = [seed] + on_prem_friends[: max_wave_size - 1]
+            full_group = [seed] + on_prem_friends[: max_wave_size - 1] 
 
             # Lookahead: provem grups de max_wave_size fins a 1 fins trobar el més gran que no passi de sla_limit_ms
             for size in range(len(full_group), 0, -1):
@@ -95,7 +96,7 @@ def phase2_migrate_critical(
                 if is_system_safe(compacted_paths, comp_to_arch, sla_limit_ms, penalty_ms):
                     # Si l'etapa té menys de max_wave_size components, afegim components aïllats per aprofitar-la
                     free_slots = max_wave_size - len(candidate_wave)
-                    if free_slots > 0 and isolated_comps:
+                    if free_slots > 0 and isolated_comps: #rellenamos con un isolated si quedan huecos libres
                         while iso_idx < len(isolated_comps) and free_slots > 0:
                             iso_c = isolated_comps[iso_idx]
                             iso_idx += 1
