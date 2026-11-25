@@ -42,7 +42,7 @@ The generated migration plan must strictly satisfy the following conditions:
 The data files are stored in the `data/` directory (excluded from version control):
 
 - **`nodes.csv`:** Registry of over 210,000 methods, their initial infrastructure location (*on-prem* or *cloud*), and the component they belong to. All methods of a given component always share the same infrastructure.
-- **`edges_with_time.csv`:** Invocation relationships between methods (`invoker` $\rightarrow$ `invoked`) together with their base response time (`avg_time`).
+- **`edges_with_time.csv`:** Invocation relationships between methods (`invoker` $\rightarrow$ `invoked`) together with their base response time in microseconds (`avg_time`, converted to milliseconds).
 - **`paths.csv`:** Ordered call sequences forming the business transactions or critical paths that must be preserved under the $l_{max}$ threshold.
 
 ---
@@ -72,6 +72,7 @@ caixabank-cloud-migration/
 ├── main.py                    # Entry point to run the full pipeline
 ├── requirements.txt           # Project dependencies
 ├── Student Lab - Future Tech Skills.pdf
+├── LICENSE                    # MIT License
 ├── README.md                  # Technical documentation (Català)
 ├── README.es.md               # Technical documentation (Español)
 └── README.en.md               # Technical documentation (English)
@@ -83,8 +84,8 @@ caixabank-cloud-migration/
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/EL_TEU_USUARI/caixabank-cloud-migration.git
-cd caixabank-cloud-migration
+git clone https://github.com/cescfeliu/CaixaBank-Cloud-Migration.git
+cd CaixaBank-Cloud-Migration
 ```
 
 ### 2. Create and activate the virtual environment
@@ -121,14 +122,30 @@ python main.py
 The resulting stage sequence will be exported to `output/migration_plan.json` with the structure required by the evaluation committee:
 
 ```json
-[
-  {
-    "etapa": 1,
-    "num_components": 5,
-    "components": ["C000010", "C000015", "C000022", "C000030", "C000045"],
-    "latencia_maxima_ms": 60.0
-  }
-]
+{
+  "metadata": {
+    "project": "Student Lab - CaixaBank Tech",
+    "kpis": {
+      "total_stages": 2267,
+      "theoretical_minimum": 2267,
+      "efficiency": "100.00%"
+    },
+    "sla_performance": {
+      "initial_max_latency_ms": 894.71,
+      "final_max_latency_ms": 24.71,
+      "initial_violations": 16,
+      "final_violations": 0
+    }
+  },
+  "stages": [
+    {
+      "stage": 1,
+      "phase": "Phase 1 - SLA Repair",
+      "components": ["C007569", "C007572", "C007568", "C010141", "C007571"],
+      "max_latency_ms": 894.71
+    }
+  ]
+}
 ```
 
 ---
