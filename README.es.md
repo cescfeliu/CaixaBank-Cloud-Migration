@@ -71,7 +71,6 @@ caixabank-cloud-migration/
 │   └── phase3.py              # Fase 3: Backfilling y drenaje de componentes aislados
 ├── main.py                    # Punto de entrada para ejecutar el pipeline completo
 ├── requirements.txt           # Dependencias del proyecto
-├── Student Lab - Future Tech Skills.pdf
 ├── LICENSE                    # Licencia MIT
 ├── README.md                  # Documentación técnica (Català)
 ├── README.es.md               # Documentación técnica (Español)
