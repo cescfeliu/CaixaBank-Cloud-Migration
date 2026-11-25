@@ -31,7 +31,7 @@ def build_contracted_graph(node_to_comp, comp_to_arch, edge_to_time, paths, time
             if u == -1 or v == -1:
                 continue
 
-            # Sumar latencia base (misma escala que en metrics.py)
+            # Sumar latencia base 
             base_latency += edge_to_time.get((u, v), 0.0) / time_divisor
 
             comp_u = node_to_comp.get(u)

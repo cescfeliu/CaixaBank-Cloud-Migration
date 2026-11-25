@@ -62,6 +62,7 @@ def main(
     plan, comp_to_arch = phase1_repair_violations(
         compacted_paths,
         comp_to_arch,
+        isolated_comps=isolated_comps,
         max_wave_size=c_max,
         sla_limit_ms=sla_limit_ms,
         penalty_ms=crossing_penalty_ms,

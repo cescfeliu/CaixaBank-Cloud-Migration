@@ -36,13 +36,16 @@ def phase1_repair_violations(
     compacted_paths: list[dict],
     comp_to_arch: dict[int, str],
     migration_plan: list[dict] | None = None,
+    isolated_comps: list[str] | None = None,
     max_wave_size: int = MAX_WAVE_SIZE,
     sla_limit_ms: float = SLA_LIMIT_MS,
     penalty_ms: float = CROSSING_PENALTY_MS,
 ) -> tuple[list[dict], dict[int, str]]:
-    """Fase 1: Elimina les violacions inicials (> 150 ms) triant components d'un en un."""
+    """Fase 1: Elimina les violacions inicials (> sla_limit_ms) triant components d'un en un,
+    aprofitant etapes incompletes (< max_wave_size) per afegir-hi components aïllats."""
     if migration_plan is None:
         migration_plan = []
+    iso_idx = 0
     while True:
         violated_paths = get_violated_paths(compacted_paths, comp_to_arch, sla_limit_ms, penalty_ms)
         if not violated_paths:
@@ -80,16 +83,23 @@ def phase1_repair_violations(
             # Triem el component amb la puntuació més alta
             best_comp = max(scores, key=scores.get)
 
-            # Si ja no aporta millora i tenim components a l'onada, tanquem l'etapa
-            #if scores[best_comp] <= 0 and len(wave_components) > 0:
-             #   break
-
             # Movem el component al cloud al moment per arrossegar veïns a la següent iteració
             comp_to_arch[best_comp] = "cloud"
             wave_components.append(best_comp)
 
         if not wave_components:
             break
+
+        # Si l'etapa té menys de max_wave_size components, afegim components aïllats per aprofitar-la
+        free_slots = max_wave_size - len(wave_components)
+        if free_slots > 0 and isolated_comps:
+            while iso_idx < len(isolated_comps) and free_slots > 0:
+                iso_c = isolated_comps[iso_idx]
+                iso_idx += 1
+                if comp_to_arch.get(iso_c) == "on-prem":
+                    wave_components.append(iso_c)
+                    comp_to_arch[iso_c] = "cloud"
+                    free_slots -= 1
 
         max_lat_after = max(
             compute_path_latency(p, comp_to_arch, penalty_ms) for p in compacted_paths
@@ -113,10 +123,13 @@ if __name__ == "__main__":
         node_to_comp, comp_to_arch, edge_to_time, paths
     )
     compacted_paths = graph_data["compacted_paths"]
+    isolated_comps = graph_data["isolated_comps"]
 
     print(f"Violacions inicials (> {SLA_LIMIT_MS} ms): {len(get_violated_paths(compacted_paths, comp_to_arch))}")
 
-    plan, comp_to_arch = phase1_repair_violations(compacted_paths, comp_to_arch)
+    plan, comp_to_arch = phase1_repair_violations(
+        compacted_paths, comp_to_arch, isolated_comps=isolated_comps
+    )
 
     print(f"Etapes executades a la Fase 1: {len(plan)}")
     print(f"Violacions finals (> {SLA_LIMIT_MS} ms): {len(get_violated_paths(compacted_paths, comp_to_arch))}")

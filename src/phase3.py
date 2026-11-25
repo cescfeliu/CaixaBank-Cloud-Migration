@@ -17,7 +17,7 @@ def phase3_migrate_isolated(
     max_wave_size: int = MAX_WAVE_SIZE,
     penalty_ms: float = CROSSING_PENALTY_MS,
 ) -> tuple[list[dict], dict[str, str]]:
-    """Fase 3: Rellena huecos (< max_wave_size) en etapas previas y empaqueta el resto de max_wave_size en max_wave_size."""
+    """Fase 3: Empaqueta el resto de max_wave_size en max_wave_size."""
     if migration_plan is None:
         migration_plan = []
 
@@ -29,21 +29,7 @@ def phase3_migrate_isolated(
     if not remaining_isolated:
         return migration_plan, comp_to_arch
 
-    # 1. BACKFILLING: Rellenar etapas previas (Fase 1 y Fase 2) con menos de max_wave_size componentes
-    idx = 0
-    for stage in migration_plan:
-        if idx >= len(remaining_isolated):
-            break
-
-        free_slots = max_wave_size - len(stage["components"])
-        if free_slots > 0:
-            fillers = remaining_isolated[idx : idx + free_slots]
-            stage["components"].extend(fillers)
-            for c in fillers:
-                comp_to_arch[c] = "cloud"
-            idx += len(fillers)
-
-    # 2. BATCH PACKING: Empaquetar los aislados que aún queden en nuevas ondas de max_wave_size
+    # BATCH PACKING: Empaquetar los aislados que aún queden en nuevas ondas de max_wave_size
     leftover_isolated = remaining_isolated[idx:]
     if leftover_isolated:
         current_max_lat = round(
@@ -77,7 +63,9 @@ if __name__ == "__main__":
     isolated_comps = graph_data["isolated_comps"]
     best_friends = graph_data["best_friends"]
 
-    plan, comp_to_arch = phase1_repair_violations(compacted_paths, comp_to_arch)
+    plan, comp_to_arch = phase1_repair_violations(
+        compacted_paths, comp_to_arch, isolated_comps=isolated_comps
+    )
     plan, comp_to_arch = phase2_migrate_critical(
         compacted_paths, critical_comps, best_friends, comp_to_arch, plan, isolated_comps
     )

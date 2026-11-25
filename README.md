@@ -1,5 +1,10 @@
 # Estratègia d'Optimització per a la Migració al Cloud
 
+<p align="center">
+  <a href="README.md"><strong>Català</strong></a> ·
+  <a href="README.es.md">Español</a> ·
+  <a href="README.en.md">English</a>
+</p>
 
 <p align="center">
   <img src="assets/logo_caixabanktech_light.png#gh-light-mode-only" alt="CaixaBank Tech" width="280" />
@@ -37,7 +42,7 @@ El pla de migració generat ha de complir estrictament les següents condicions:
 Els fitxers de dades es troben allotjats a la carpeta `data/` (exclosos del control de versions):
 
 - **`nodes.csv`:** Registre de més de 210.000 mètodes, la seva ubicació d'infraestructura inicial (*on-prem* o *cloud*) i el component al qual pertanyen. Tots els mètodes d'un mateix component comparteixen sempre la mateixa infraestructura.
-- **`edges_with_time.csv`:** Relacions d'invocació entre mètodes (`invoker` $\rightarrow$ `invoked`) juntament amb el seu temps de resposta base en mil·lisegons (`avg_time`).
+- **`edges_with_time.csv`:** Relacions d'invocació entre mètodes (`invoker` $\rightarrow$ `invoked`) juntament amb el seu temps de resposta base en microsegons (`avg_time`, convertit a mil·lisegons).
 - **`paths.csv`:** Seqüències ordenades de crides que formen les transaccions o camins crítics de negoci que cal preservar sota el llindar $l_{max}$.
 
 ---
@@ -46,22 +51,30 @@ Els fitxers de dades es troben allotjats a la carpeta `data/` (exclosos del cont
 
 ```text
 caixabank-cloud-migration/
+├── assets/                    # Logotips i recursos gràfics
+│   ├── logo_caixabanktech_dark.png
+│   └── logo_caixabanktech_light.png
 ├── data/                      # Conjunt de dades originals (ignorat per Git)
 │   ├── nodes.csv
+│   ├── edges.csv
 │   ├── edges_with_time.csv
 │   └── paths.csv
-├── notebooks/
-│   └── 01_exploracio.ipynb    # Anàlisi preliminar i validació interactiva
-├── src/
-│   ├── __init__.py
-│   ├── loader.py              # Ingestió, neteja i col·lapse de mètodes a components
-│   ├── evaluator.py           # Model de càlcul de latències creuades sobre camins
-│   └── optimizer.py           # Algorisme voraç de selecció i particionat de lots
 ├── output/
 │   └── migration_plan.json    # Fitxer de resultats final
+├── src/
+│   ├── __init__.py
+│   ├── loader.py              # Ingestió i neteja de nodes, arestes i camins
+│   ├── graph.py               # Contracció del graf, compactació i millors amics
+│   ├── metrics.py             # Avaluació de latències i diagnòstic d'SLA
+│   ├── phase1.py              # Fase 1: Reparació voraç de violacions d'SLA
+│   ├── phase2.py              # Fase 2: Migració crítica segura per afinitat
+│   └── phase3.py              # Fase 3: Backfilling i drenatge de components aïllats
 ├── main.py                    # Punt d'entrada per executar el pipeline complet
 ├── requirements.txt           # Dependències del projecte
-└── README.md                  # Documentació tècnica
+├── LICENSE                    # Llicència MIT
+├── README.md                  # Documentació tècnica (Català)
+├── README.es.md               # Documentació tècnica (Español)
+└── README.en.md               # Documentació tècnica (English)
 ```
 
 ---
@@ -70,8 +83,8 @@ caixabank-cloud-migration/
 
 ### 1. Clonar el repositori
 ```bash
-git clone https://github.com/EL_TEU_USUARI/caixabank-cloud-migration.git
-cd caixabank-cloud-migration
+git clone https://github.com/cescfeliu/CaixaBank-Cloud-Migration.git
+cd CaixaBank-Cloud-Migration
 ```
 
 ### 2. Crear i activar l'entorn virtual
@@ -108,14 +121,30 @@ python main.py
 La seqüència d'etapes resultants s'exportarà a `output/migration_plan.json` amb l'estructura requerida pel comitè avaluador:
 
 ```json
-[
-  {
-    "etapa": 1,
-    "num_components": 5,
-    "components": ["C000010", "C000015", "C000022", "C000030", "C000045"],
-    "latencia_maxima_ms": 60.0
-  }
-]
+{
+  "metadata": {
+    "project": "Student Lab - CaixaBank Tech",
+    "kpis": {
+      "total_stages": 2267,
+      "theoretical_minimum": 2267,
+      "efficiency": "100.00%"
+    },
+    "sla_performance": {
+      "initial_max_latency_ms": 894.71,
+      "final_max_latency_ms": 24.71,
+      "initial_violations": 16,
+      "final_violations": 0
+    }
+  },
+  "stages": [
+    {
+      "stage": 1,
+      "phase": "Phase 1 - SLA Repair",
+      "components": ["C007569", "C007572", "C007568", "C010141", "C007571"],
+      "max_latency_ms": 894.71
+    }
+  ]
+}
 ```
 
 ---
