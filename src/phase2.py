@@ -128,6 +128,7 @@ def phase2_migrate_critical(
 
         # Si cap moviment individual manté <= sla_limit_ms, movem el millor candidat d'un en un per desbloquejar
         if not wave_found:
+            #Movem el millor candidat al cloud encara que superi el limit per desbloquejar 
             best_fallback = ranked_candidates[0]
             comp_to_arch[best_fallback] = "cloud"
             candidate_wave = [best_fallback]
@@ -169,7 +170,9 @@ if __name__ == "__main__":
     best_friends = graph_data["best_friends"]
 
     # Executem primer la Fase 1 per deixar tots els camins <= 150 ms
-    plan, comp_to_arch = phase1_repair_violations(compacted_paths, comp_to_arch)
+    plan, comp_to_arch = phase1_repair_violations(
+        compacted_paths, comp_to_arch, isolated_comps=isolated_comps
+    )
     etapes_fase1 = len(plan)
 
     # Executem la Fase 2 sobre l'estat ja sanejat aprofitant buits amb components aïllats

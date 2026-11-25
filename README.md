@@ -46,21 +46,27 @@ Els fitxers de dades es troben allotjats a la carpeta `data/` (exclosos del cont
 
 ```text
 caixabank-cloud-migration/
+├── assets/                    # Logotips i recursos gràfics
+│   ├── logo_caixabanktech_dark.png
+│   └── logo_caixabanktech_light.png
 ├── data/                      # Conjunt de dades originals (ignorat per Git)
 │   ├── nodes.csv
+│   ├── edges.csv
 │   ├── edges_with_time.csv
 │   └── paths.csv
-├── notebooks/
-│   └── 01_exploracio.ipynb    # Anàlisi preliminar i validació interactiva
-├── src/
-│   ├── __init__.py
-│   ├── loader.py              # Ingestió, neteja i col·lapse de mètodes a components
-│   ├── evaluator.py           # Model de càlcul de latències creuades sobre camins
-│   └── optimizer.py           # Algorisme voraç de selecció i particionat de lots
 ├── output/
 │   └── migration_plan.json    # Fitxer de resultats final
+├── src/
+│   ├── __init__.py
+│   ├── loader.py              # Ingestió i neteja de nodes, arestes i camins
+│   ├── graph.py               # Contracció del graf, compactació i millors amics
+│   ├── metrics.py             # Avaluació de latències i diagnòstic d'SLA
+│   ├── phase1.py              # Fase 1: Reparació voraç de violacions d'SLA
+│   ├── phase2.py              # Fase 2: Migració crítica segura per afinitat
+│   └── phase3.py              # Fase 3: Backfilling i drenatge de components aïllats
 ├── main.py                    # Punt d'entrada per executar el pipeline complet
 ├── requirements.txt           # Dependències del projecte
+├── Student Lab - Future Tech Skills.pdf
 └── README.md                  # Documentació tècnica
 ```
 
