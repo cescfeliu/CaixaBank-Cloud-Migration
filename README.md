@@ -1,5 +1,10 @@
 # Estratègia d'Optimització per a la Migració al Cloud
 
+<p align="center">
+  <a href="README.md"><strong>Català</strong></a> ·
+  <a href="README.es.md">Español</a> ·
+  <a href="README.en.md">English</a>
+</p>
 
 <p align="center">
   <img src="assets/logo_caixabanktech_light.png#gh-light-mode-only" alt="CaixaBank Tech" width="280" />
@@ -67,7 +72,9 @@ caixabank-cloud-migration/
 ├── main.py                    # Punt d'entrada per executar el pipeline complet
 ├── requirements.txt           # Dependències del projecte
 ├── Student Lab - Future Tech Skills.pdf
-└── README.md                  # Documentació tècnica
+├── README.md                  # Documentació tècnica (Català)
+├── README.es.md               # Documentació tècnica (Español)
+└── README.en.md               # Documentació tècnica (English)
 ```
 
 ---
