@@ -30,26 +30,24 @@ def phase3_migrate_isolated(
         return migration_plan, comp_to_arch
 
     # BATCH PACKING: Empaquetar los aislados que aún queden en nuevas ondas de max_wave_size
-    leftover_isolated = remaining_isolated[idx:]
-    if leftover_isolated:
-        current_max_lat = round(
-            max(compute_path_latency(p, comp_to_arch, penalty_ms) for p in compacted_paths), 2
+    current_max_lat = round(
+        max(compute_path_latency(p, comp_to_arch, penalty_ms) for p in compacted_paths), 2
+    )
+
+    for i in range(0, len(remaining_isolated), max_wave_size):
+        wave = remaining_isolated[i : i + max_wave_size]
+
+        for c in wave:
+            comp_to_arch[c] = "cloud"
+
+        migration_plan.append(
+            {
+                "stage": len(migration_plan) + 1,
+                "phase": "Phase 3 - Isolated Batch Packing",
+                "components": wave,
+                "max_latency_ms": current_max_lat,
+            }
         )
-
-        for i in range(0, len(leftover_isolated), max_wave_size):
-            wave = leftover_isolated[i : i + max_wave_size]
-
-            for c in wave:
-                comp_to_arch[c] = "cloud"
-
-            migration_plan.append(
-                {
-                    "stage": len(migration_plan) + 1,
-                    "phase": "Phase 3 - Isolated Batch Packing",
-                    "components": wave,
-                    "max_latency_ms": current_max_lat,
-                }
-            )
 
     return migration_plan, comp_to_arch
 

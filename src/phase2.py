@@ -82,7 +82,7 @@ def phase2_migrate_critical(
         #
         for seed in ranked_candidates:
             on_prem_friends = [ # cojemos amigos on prem de el componente que tenga mayor puntuacion
-                f for f in best_friends.get(seed) if comp_to_arch[f] == "on-prem"
+                f for f in best_friends.get(seed, []) if comp_to_arch[f] == "on-prem"
             ]
             full_group = [seed] + on_prem_friends[: max_wave_size - 1] 
 
