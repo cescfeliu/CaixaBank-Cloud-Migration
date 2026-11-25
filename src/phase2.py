@@ -74,7 +74,7 @@ def phase2_migrate_critical(
         ranked_candidates = sorted(
             remaining_on_prem, key=lambda c: scores[c], reverse=True
         )
-        # indico lo que ordeno, criterio ordenacion, ind ico ordenacion de mayor a menor
+        # indico lo que ordeno, criterio ordenacion, ind i co ordenacion de mayor a menor
 
         wave_found = False
 
