@@ -1,21 +1,18 @@
 from src.loader import load_dataset
 
 
-# Calcula la latència total d'un camí crític
 def compute_latency(
     path, node_to_comp, comp_to_arch, edge_to_time, penalty=30.0
 ):
+    """Compute end-to-end latency (ms) for a raw method path including cross-environment penalties."""
     temps = 0.0
 
-    # Recorrem cada aresta/crida (u -> v) que compon la transacció
     for u, v in path:
         temps += edge_to_time.get((u, v), 0.0) / 1000.0
 
-        # Recuperem a quin component pertany el node emissor (u) i el receptor (v)
         component_u = node_to_comp.get(u)
         component_v = node_to_comp.get(v)
 
-        # En cas de que estiguin a diferent lloc es suma penalitzacio
         if component_u is not None and component_v is not None:
             if comp_to_arch[component_u] != comp_to_arch[component_v]:
                 temps += penalty
@@ -26,8 +23,9 @@ def compute_latency(
 def evaluate_system(
     paths, node_to_comp, comp_to_arch, edge_to_time, max_lat=150.0
 ):
-    latencies = []  # Llista buida per guardar la latència calculada de cada camí
-    violations = 0  # Comptador de quants camins superen els 150 ms
+    """Evaluate all critical paths against the SLA threshold and return summary metrics."""
+    latencies = []
+    violations = 0
 
     for path_id, path in paths.items():
         lat = compute_latency(path, node_to_comp, comp_to_arch, edge_to_time)

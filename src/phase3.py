@@ -17,11 +17,10 @@ def phase3_migrate_isolated(
     max_wave_size: int = MAX_WAVE_SIZE,
     penalty_ms: float = CROSSING_PENALTY_MS,
 ) -> tuple[list[dict], dict[str, str]]:
-    """Fase 3: Empaqueta el resto de max_wave_size en max_wave_size."""
+    """Phase 3: Pack remaining on-prem isolated components into waves of size max_wave_size."""
     if migration_plan is None:
         migration_plan = []
 
-    # Filtrem només els components aïllats que encara són a on-prem
     remaining_isolated = [
         c for c in isolated_comps if comp_to_arch.get(c) == "on-prem"
     ]
@@ -29,7 +28,7 @@ def phase3_migrate_isolated(
     if not remaining_isolated:
         return migration_plan, comp_to_arch
 
-    # BATCH PACKING: Empaquetar los aislados que aún queden en nuevas ondas de max_wave_size
+    # Isolated components have zero impact on critical paths, so max latency stays constant
     current_max_lat = round(
         max(compute_path_latency(p, comp_to_arch, penalty_ms) for p in compacted_paths), 2
     )

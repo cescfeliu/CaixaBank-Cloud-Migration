@@ -15,7 +15,7 @@ def is_system_safe(
     sla_limit_ms: float = SLA_LIMIT_MS,
     penalty_ms: float = CROSSING_PENALTY_MS,
 ) -> bool:
-    """Comprova que cap camí compactat superi el llindar d'SLA."""
+    """Return True if all compacted paths remain within sla_limit_ms."""
     for path_data in compacted_paths:
         if compute_path_latency(path_data, comp_to_arch, penalty_ms) > sla_limit_ms:
             return False
@@ -33,71 +33,62 @@ def phase2_migrate_critical(
     sla_limit_ms: float = SLA_LIMIT_MS,
     penalty_ms: float = CROSSING_PENALTY_MS,
 ) -> tuple[list[dict], dict[str, str]]:
-    """Fase 2: Migra la resta de components crítics sense trencar mai el límit d'SLA,
-    aprofitant etapes incompletes (< max_wave_size) per afegir-hi components aïllats."""
+    """Phase 2: Migrate remaining critical components without violating the SLA,
+    backfilling incomplete waves with isolated components.
+    """
     if migration_plan is None:
         migration_plan = []
 
     iso_idx = 0
 
-    # Precalculem el num total de connexions entre cada parella de components crítics
-    comp_edges: dict[str, dict[str, int]] = {c: {} for c in critical_comps} # per cada component critic creem una entrada al diccionari, on c es la clau
+    # Aggregate transition weights between critical component pairs
+    comp_edges: dict[str, dict[str, int]] = {c: {} for c in critical_comps}
     for path_data in compacted_paths:
         for (u, v), weight in path_data["transitions"].items():
             if u in comp_edges:
-                comp_edges[u][v] = comp_edges[u].get(v, 0) + weight #sumem el numero de cops que un crida a l'altre
+                comp_edges[u][v] = comp_edges[u].get(v, 0) + weight
             if v in comp_edges:
                 comp_edges[v][u] = comp_edges[v].get(u, 0) + weight
 
     while True:
-        # Busquem quins components crítics encara queden a on-prem
         remaining_on_prem = [
             c for c in critical_comps if comp_to_arch.get(c) == "on-prem"
         ]
         if not remaining_on_prem:
-            break  # Tots els components crítics ja són al cloud
+            break
 
-        # Calculem la puntuació greedy dels components crítics on-prem
         scores: dict[str, int] = {}
         for comp in remaining_on_prem:
             score = 0
             for nbr, weight in comp_edges.get(comp).items():
-                # Si parla amb cloud -> suma punts (estalvia salts de xarxa)
-                # Si parla amb on-prem -> resta punts (crea salts nous)
                 if comp_to_arch[nbr] == "cloud":
                     score += weight
                 else:
                     score -= weight
             scores[comp] = score
 
-        # Ordenem els candidats de millor a pitjor puntuació
         ranked_candidates = sorted(
             remaining_on_prem, key=lambda c: scores[c], reverse=True
         )
-        # indico lo que ordeno, criterio ordenacion, ind ico ordenacion de mayor a menor
 
         wave_found = False
 
-        # Provem cada candidat juntament amb els seus millors amics que encara siguin a on-prem
-        #
         for seed in ranked_candidates:
-            on_prem_friends = [ # cojemos amigos on prem de el componente que tenga mayor puntuacion
+            on_prem_friends = [
                 f for f in best_friends.get(seed, []) if comp_to_arch[f] == "on-prem"
             ]
-            full_group = [seed] + on_prem_friends[: max_wave_size - 1] 
+            full_group = [seed] + on_prem_friends[: max_wave_size - 1]
 
-            # Lookahead: provem grups de max_wave_size fins a 1 fins trobar el més gran que no passi de sla_limit_ms
-            for size in range(len(full_group), 0, -1): #empezamos con el grupo completo de 5 y vamos decrementando
+            # Lookahead: try largest safe subset from max_wave_size down to 1
+            for size in range(len(full_group), 0, -1):
                 candidate_wave = full_group[:size]
 
-                # Movem virtualment el grup al cloud per comprovar si la latència aguanta
                 for c in candidate_wave:
                     comp_to_arch[c] = "cloud"
 
                 if is_system_safe(compacted_paths, comp_to_arch, sla_limit_ms, penalty_ms):
-                    # Si l'etapa té menys de max_wave_size components, afegim components aïllats per aprofitar-la
                     free_slots = max_wave_size - len(candidate_wave)
-                    if free_slots > 0 and isolated_comps: #rellenamos con un isolated si quedan huecos libres
+                    if free_slots > 0 and isolated_comps:
                         while iso_idx < len(isolated_comps) and free_slots > 0:
                             iso_c = isolated_comps[iso_idx]
                             iso_idx += 1
@@ -106,7 +97,6 @@ def phase2_migrate_critical(
                                 comp_to_arch[iso_c] = "cloud"
                                 free_slots -= 1
 
-                    # El moviment és segur: consolidem l'etapa al pla de migració
                     max_lat_after = max(
                         compute_path_latency(p, comp_to_arch, penalty_ms) for p in compacted_paths
                     )
@@ -121,21 +111,19 @@ def phase2_migrate_critical(
                     wave_found = True
                     break
                 else:
-                    # Rollback: algun camí ha passat de sla_limit_ms, desfem el moviment i provem amb menys
+                    # Rollback tentative move when SLA is exceeded
                     for c in candidate_wave:
                         comp_to_arch[c] = "on-prem"
 
             if wave_found:
                 break
 
-        # Si cap moviment individual manté <= sla_limit_ms, movem el millor candidat d'un en un per desbloquejar
+        # Fallback: migrate top-ranked candidate individually to prevent deadlock
         if not wave_found:
-            #Movem el millor candidat al cloud encara que superi el limit per desbloquejar 
             best_fallback = ranked_candidates[0]
             comp_to_arch[best_fallback] = "cloud"
             candidate_wave = [best_fallback]
 
-            # Aprofitem també l'etapa de fallback amb components aïllats
             free_slots = max_wave_size - len(candidate_wave)
             if free_slots > 0 and isolated_comps:
                 while iso_idx < len(isolated_comps) and free_slots > 0:
@@ -171,13 +159,11 @@ if __name__ == "__main__":
     isolated_comps = graph_data["isolated_comps"]
     best_friends = graph_data["best_friends"]
 
-    # Executem primer la Fase 1 per deixar tots els camins <= 150 ms
     plan, comp_to_arch = phase1_repair_violations(
         compacted_paths, comp_to_arch, isolated_comps=isolated_comps
     )
     etapes_fase1 = len(plan)
 
-    # Executem la Fase 2 sobre l'estat ja sanejat aprofitant buits amb components aïllats
     plan, comp_to_arch = phase2_migrate_critical(
         compacted_paths, critical_comps, best_friends, comp_to_arch, plan, isolated_comps
     )

@@ -4,7 +4,7 @@ import sys
 import time
 from datetime import datetime
 
-# Assegurem que el directori arrel estigui al path
+# Ensure project root is importable when executed directly
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from src.loader import load_dataset
@@ -20,10 +20,7 @@ def main(
     sla_limit_ms: float = 150.0,
     crossing_penalty_ms: float = 30.0,
 ):
-    """
-    Executa el pipeline complet de migració al cloud.
-    Tots els paràmetres són configurables des de fora mitjançant arguments de la funció.
-    """
+    """Execute the full three-phase cloud migration optimization pipeline."""
     start_time = time.time()
 
     print("=" * 65)
@@ -50,7 +47,6 @@ def main(
     print(f"  • Components crítics on-prem: {len(critical_comps)}")
     print(f"  • Components aïllats on-prem: {len(isolated_comps)}")
 
-    # Diagnòstic inicial d'SLA
     initial_latencies = [compute_path_latency(p, comp_to_arch, crossing_penalty_ms) for p in compacted_paths]
     initial_max_lat = max(initial_latencies) if initial_latencies else 0.0
     initial_violations = sum(1 for lat in initial_latencies if lat > sla_limit_ms)
@@ -58,7 +54,6 @@ def main(
 
     print("\n Executant la migració...")
 
-    # Fase 1: Sanejament d'SLA
     plan, comp_to_arch = phase1_repair_violations(
         compacted_paths,
         comp_to_arch,
@@ -70,7 +65,6 @@ def main(
     etapes_fase1 = len(plan)
     print(f"  Fase 1 completada: {etapes_fase1} etapes")
 
-    # Fase 2: Migració crítica segura amb farciment d'aïllats
     plan, comp_to_arch = phase2_migrate_critical(
         compacted_paths,
         critical_comps,
@@ -85,7 +79,6 @@ def main(
     etapes_fase2 = len(plan) - etapes_fase1
     print(f"  Fase 2 completada: {etapes_fase2} etapes")
 
-    # Fase 3: Backfilling a buits previs i drenatge massiu dels aïllats
     plan, comp_to_arch = phase3_migrate_isolated(
         compacted_paths,
         isolated_comps,
@@ -98,8 +91,7 @@ def main(
     print(f"  Fase 3 completada: {etapes_fase3} etapes noves")
 
     etapes_totals = len(plan)
-    
-    # Diagnòstic final d'SLA
+
     final_latencies = [compute_path_latency(p, comp_to_arch, crossing_penalty_ms) for p in compacted_paths]
     final_max_lat = max(final_latencies) if final_latencies else 0.0
     final_violations = sum(1 for lat in final_latencies if lat > sla_limit_ms)
@@ -110,7 +102,6 @@ def main(
     eficiencia = (min_teoric / etapes_totals) * 100.0
     print(f"• Eficiència teòrica de l'algorisme: {eficiencia:.2f}%")
 
-    # Exportació del fitxer de resultats a output/
     os.makedirs("output", exist_ok=True)
     output_path = "output/migration_plan.json"
     execution_time = round(time.time() - start_time, 2)
