@@ -66,13 +66,13 @@ if __name__ == "__main__":
     plan, comp_to_arch = phase2_migrate_critical(
         compacted_paths, critical_comps, best_friends, comp_to_arch, plan, isolated_comps
     )
-    etapes_abans = len(plan)
+    stages_before = len(plan)
 
     plan, comp_to_arch = phase3_migrate_isolated(
         compacted_paths, isolated_comps, comp_to_arch, plan
     )
 
-    pendents_totals = sum(1 for arch in comp_to_arch.values() if arch == "on-prem")
-    print(f"Etapes Fase 3: {len(plan) - etapes_abans}")
-    print(f"Etapes totals acumulades: {len(plan)}")
-    print(f"Components pendents a on-prem: {pendents_totals}")
+    remaining_total = sum(1 for arch in comp_to_arch.values() if arch == "on-prem")
+    print(f"Phase 3 stages: {len(plan) - stages_before}")
+    print(f"Total accumulated stages: {len(plan)}")
+    print(f"Remaining components on-prem: {remaining_total}")

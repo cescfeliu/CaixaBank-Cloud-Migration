@@ -73,20 +73,20 @@ def build_contracted_graph(node_to_comp, comp_to_arch, edge_to_time, paths, time
 
 
 if __name__ == "__main__":
-    print("1. Carregant dades...")
+    print("1. Loading dataset...")
     node_to_comp, comp_to_arch, edge_to_time, paths = load_dataset()
 
-    print("2. Contraient graf, detectant millors amics i separant components...")
+    print("2. Contracting graph, computing affinity, and partitioning components...")
     graph_data = build_contracted_graph(node_to_comp, comp_to_arch, edge_to_time, paths)
 
     print("\n" + "=" * 50)
-    print("RESUM DE CONTRACCIÓ DEL GRAF")
+    print("GRAPH CONTRACTION SUMMARY")
     print("=" * 50)
-    print(f"Camins crítics compactats: {len(graph_data['compacted_paths'])}")
-    print(f"Components crítics (on-prem): {len(graph_data['critical_comps'])}")
-    print(f"Components aïllats (on-prem): {len(graph_data['isolated_comps'])}")
+    print(f"Compacted critical paths: {len(graph_data['compacted_paths'])}")
+    print(f"Critical components (on-prem): {len(graph_data['critical_comps'])}")
+    print(f"Isolated components (on-prem): {len(graph_data['isolated_comps'])}")
 
     if graph_data["critical_comps"]:
         sample_comp = graph_data["critical_comps"][0]
-        print(f"Exemple millors amics de {sample_comp}: {graph_data['best_friends'][sample_comp][:5]}")
+        print(f"Sample best_friends for {sample_comp}: {graph_data['best_friends'][sample_comp][:5]}")
     print("=" * 50)

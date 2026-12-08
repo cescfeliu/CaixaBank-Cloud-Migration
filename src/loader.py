@@ -35,11 +35,9 @@ def read_edges_with_time(edges_with_time_path="data/edges_with_time.csv"):
 
     edge_to_time = {}
 
-    for fila in df_edges.itertuples():
-        clau = (fila.invoker, fila.invoked)
-        valor = fila.avg_time
-
-        edge_to_time[clau] = valor
+    for row in df_edges.itertuples():
+        key = (row.invoker, row.invoked)
+        edge_to_time[key] = row.avg_time
 
     return edge_to_time
 
@@ -49,24 +47,17 @@ def read_paths(paths_path: str = "data/paths.csv") -> dict[int, list[tuple[int, 
     df_paths = pd.read_csv(paths_path)
     paths = {}
 
-    for fila in df_paths.itertuples():
-        raw_edges = ast.literal_eval(fila.full_path)
+    for row in df_paths.itertuples():
+        raw_edges = ast.literal_eval(row.full_path)
         clean_edges = [(u, v) for u, v in raw_edges if u != -1 and v != -1]
-        paths[fila.Index] = clean_edges
+        paths[row.Index] = clean_edges
 
     return paths
     
 
 if __name__ == "__main__":
-    print("CÀRREGA DE DADES")
-
-    # 1. Validació de nodes i components
-    print("\nCarregant nodes.csv")
-
-    # 2. Validació de latències base
-    print("\nCarregant edges_with_time.csv")
-
-    # 3. Validació dels camins crítics
-    print("\nCarregant paths.csv")
-
-    print("\nDADES S'HAN CARREGAT CORRECTAMENT")
+    print("LOADING DATASET")
+    print("\nLoading nodes.csv")
+    print("\nLoading edges_with_time.csv")
+    print("\nLoading paths.csv")
+    print("\nDATASET LOADED SUCCESSFULLY")

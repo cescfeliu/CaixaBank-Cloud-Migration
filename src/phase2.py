@@ -162,16 +162,16 @@ if __name__ == "__main__":
     plan, comp_to_arch = phase1_repair_violations(
         compacted_paths, comp_to_arch, isolated_comps=isolated_comps
     )
-    etapes_fase1 = len(plan)
+    phase1_stages = len(plan)
 
     plan, comp_to_arch = phase2_migrate_critical(
         compacted_paths, critical_comps, best_friends, comp_to_arch, plan, isolated_comps
     )
 
-    critics_pendents = sum(1 for c in critical_comps if comp_to_arch[c] == "on-prem")
-    lat_final = max(compute_path_latency(p, comp_to_arch) for p in compacted_paths)
+    remaining_critical = sum(1 for c in critical_comps if comp_to_arch[c] == "on-prem")
+    final_lat = max(compute_path_latency(p, comp_to_arch) for p in compacted_paths)
 
-    print(f"Etapes Fase 1: {etapes_fase1}")
-    print(f"Etapes Fase 2: {len(plan) - etapes_fase1}")
-    print(f"Components crítics pendents a on-prem: {critics_pendents}")
-    print(f"Latència màxima en acabar Fase 2: {lat_final:.2f} ms")
+    print(f"Phase 1 stages: {phase1_stages}")
+    print(f"Phase 2 stages: {len(plan) - phase1_stages}")
+    print(f"Remaining critical components on-prem: {remaining_critical}")
+    print(f"Max latency after Phase 2: {final_lat:.2f} ms")

@@ -5,19 +5,19 @@ def compute_latency(
     path, node_to_comp, comp_to_arch, edge_to_time, penalty=30.0
 ):
     """Compute end-to-end latency (ms) for a raw method path including cross-environment penalties."""
-    temps = 0.0
+    total_latency = 0.0
 
     for u, v in path:
-        temps += edge_to_time.get((u, v), 0.0) / 1000.0
+        total_latency += edge_to_time.get((u, v), 0.0) / 1000.0
 
         component_u = node_to_comp.get(u)
         component_v = node_to_comp.get(v)
 
         if component_u is not None and component_v is not None:
             if comp_to_arch[component_u] != comp_to_arch[component_v]:
-                temps += penalty
+                total_latency += penalty
 
-    return temps
+    return total_latency
 
 
 def evaluate_system(
@@ -47,18 +47,18 @@ def evaluate_system(
 
 
 if __name__ == "__main__":
-    print("1. Carregant dades")
+    print("1. Loading dataset...")
     node_to_comp, comp_to_arch, edge_to_time, paths = load_dataset()
 
-    print("2. Diagnòstic de l'estat inicial")
-    resultat = evaluate_system(paths, node_to_comp, comp_to_arch, edge_to_time)
+    print("2. Initial state diagnostics...")
+    result = evaluate_system(paths, node_to_comp, comp_to_arch, edge_to_time)
 
     print("\n" + "=" * 50)
-    print("DIAGNÒSTIC DE RENDIMENT INICIAL")
+    print("INITIAL PERFORMANCE DIAGNOSTICS")
     print("=" * 50)
-    print(f"Total camins avaluats: {resultat['total_paths']}")
-    print(f"Camins que superen 150 ms: {resultat['violations']}")
-    print(f"Estat vàlid (sense caigudes): {resultat['is_valid']}")
-    print(f"Latència màxima registrada: {resultat['max_latency']:.2f} ms")
-    print(f"Latència mitjana: {resultat['avg_latency']:.2f} ms")
+    print(f"Total paths evaluated: {result['total_paths']}")
+    print(f"Paths exceeding 150 ms: {result['violations']}")
+    print(f"Valid state (no SLA violations): {result['is_valid']}")
+    print(f"Max recorded latency: {result['max_latency']:.2f} ms")
+    print(f"Average latency: {result['avg_latency']:.2f} ms")
     print("=" * 50)

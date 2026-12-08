@@ -123,13 +123,13 @@ if __name__ == "__main__":
     compacted_paths = graph_data["compacted_paths"]
     isolated_comps = graph_data["isolated_comps"]
 
-    print(f"Violacions inicials (> {SLA_LIMIT_MS} ms): {len(get_violated_paths(compacted_paths, comp_to_arch))}")
+    print(f"Initial violations (> {SLA_LIMIT_MS} ms): {len(get_violated_paths(compacted_paths, comp_to_arch))}")
 
     plan, comp_to_arch = phase1_repair_violations(
         compacted_paths, comp_to_arch, isolated_comps=isolated_comps
     )
 
-    print(f"Etapes executades a la Fase 1: {len(plan)}")
-    print(f"Violacions finals (> {SLA_LIMIT_MS} ms): {len(get_violated_paths(compacted_paths, comp_to_arch))}")
+    print(f"Phase 1 stages executed: {len(plan)}")
+    print(f"Final violations (> {SLA_LIMIT_MS} ms): {len(get_violated_paths(compacted_paths, comp_to_arch))}")
     for step in plan:
-        print(f"  Etapa {step['stage']}: {step['components']} -> Latència màx: {step['max_latency_ms']} ms")
+        print(f"  Stage {step['stage']}: {step['components']} -> Max latency: {step['max_latency_ms']} ms")

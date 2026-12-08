@@ -24,35 +24,35 @@ def main(
     start_time = time.time()
 
     print("=" * 65)
-    print("PIPELINE D'OPTIMITZACIÓ PER A LA MIGRACIÓ AL CLOUD")
+    print("CLOUD MIGRATION OPTIMIZATION PIPELINE")
     print("   CaixaBank Tech - Student Lab")
     print("=" * 65)
 
-    print("\n Carregant fitxers de dades")
+    print("\nLoading dataset...")
     node_to_comp, comp_to_arch, edge_to_time, paths = load_dataset()
-    total_onprem_inicial = sum(1 for arch in comp_to_arch.values() if arch == "on-prem")
-    min_teoric = (total_onprem_inicial + c_max - 1) // c_max
+    initial_onprem_count = sum(1 for arch in comp_to_arch.values() if arch == "on-prem")
+    theoretical_min = (initial_onprem_count + c_max - 1) // c_max
 
-    print(f"  • Components inicials a on-premise: {total_onprem_inicial}")
-    print(f"  • Total camins crítics: {len(paths)}")
-    print(f"  • Mínim teòric d'etapes possibles (c_max={c_max}): {min_teoric}")
+    print(f"  • Initial on-premise components: {initial_onprem_count}")
+    print(f"  • Total critical paths: {len(paths)}")
+    print(f"  • Theoretical minimum stages (c_max={c_max}): {theoretical_min}")
 
-    print("\n Contraient el graf i classificant components")
+    print("\nContracting graph and classifying components...")
     graph_data = build_contracted_graph(node_to_comp, comp_to_arch, edge_to_time, paths)
     compacted_paths = graph_data["compacted_paths"]
     critical_comps = graph_data["critical_comps"]
     isolated_comps = graph_data["isolated_comps"]
     best_friends = graph_data["best_friends"]
 
-    print(f"  • Components crítics on-prem: {len(critical_comps)}")
-    print(f"  • Components aïllats on-prem: {len(isolated_comps)}")
+    print(f"  • Critical on-prem components: {len(critical_comps)}")
+    print(f"  • Isolated on-prem components: {len(isolated_comps)}")
 
     initial_latencies = [compute_path_latency(p, comp_to_arch, crossing_penalty_ms) for p in compacted_paths]
     initial_max_lat = max(initial_latencies) if initial_latencies else 0.0
     initial_violations = sum(1 for lat in initial_latencies if lat > sla_limit_ms)
-    print(f"  • Estat SLA inicial: {initial_violations} violacions (>{sla_limit_ms} ms) | Latència màxima: {initial_max_lat:.2f} ms")
+    print(f"  • Initial SLA status: {initial_violations} violations (>{sla_limit_ms} ms) | Max latency: {initial_max_lat:.2f} ms")
 
-    print("\n Executant la migració...")
+    print("\nRunning migration optimization...")
 
     plan, comp_to_arch = phase1_repair_violations(
         compacted_paths,
@@ -62,8 +62,8 @@ def main(
         sla_limit_ms=sla_limit_ms,
         penalty_ms=crossing_penalty_ms,
     )
-    etapes_fase1 = len(plan)
-    print(f"  Fase 1 completada: {etapes_fase1} etapes")
+    phase1_stages = len(plan)
+    print(f"  Phase 1 completed: {phase1_stages} stages")
 
     plan, comp_to_arch = phase2_migrate_critical(
         compacted_paths,
@@ -76,8 +76,8 @@ def main(
         sla_limit_ms=sla_limit_ms,
         penalty_ms=crossing_penalty_ms,
     )
-    etapes_fase2 = len(plan) - etapes_fase1
-    print(f"  Fase 2 completada: {etapes_fase2} etapes")
+    phase2_stages = len(plan) - phase1_stages
+    print(f"  Phase 2 completed: {phase2_stages} stages")
 
     plan, comp_to_arch = phase3_migrate_isolated(
         compacted_paths,
@@ -87,20 +87,20 @@ def main(
         max_wave_size=c_max,
         penalty_ms=crossing_penalty_ms,
     )
-    etapes_fase3 = len(plan) - etapes_fase1 - etapes_fase2
-    print(f"  Fase 3 completada: {etapes_fase3} etapes noves")
+    phase3_stages = len(plan) - phase1_stages - phase2_stages
+    print(f"  Phase 3 completed: {phase3_stages} new stages")
 
-    etapes_totals = len(plan)
+    total_stages = len(plan)
 
     final_latencies = [compute_path_latency(p, comp_to_arch, crossing_penalty_ms) for p in compacted_paths]
     final_max_lat = max(final_latencies) if final_latencies else 0.0
     final_violations = sum(1 for lat in final_latencies if lat > sla_limit_ms)
 
-    print(f"\n• Latència màxima final: {final_max_lat:.2f} ms (Llindar: {sla_limit_ms} ms) -> {'✓ OK' if final_violations == 0 else '❌ ERROR'}")
-    print(f"• Etapes totals aconseguides: {etapes_totals} vs {min_teoric} (mínim teòric)")
+    print(f"\n• Final max latency: {final_max_lat:.2f} ms (Threshold: {sla_limit_ms} ms) -> {'✓ OK' if final_violations == 0 else '❌ ERROR'}")
+    print(f"• Total stages achieved: {total_stages} vs {theoretical_min} (theoretical minimum)")
 
-    eficiencia = (min_teoric / etapes_totals) * 100.0
-    print(f"• Eficiència teòrica de l'algorisme: {eficiencia:.2f}%")
+    efficiency = (theoretical_min / total_stages) * 100.0
+    print(f"• Theoretical algorithm efficiency: {efficiency:.2f}%")
 
     os.makedirs("output", exist_ok=True)
     output_path = "output/migration_plan.json"
@@ -112,9 +112,9 @@ def main(
             "authors": ["Francesc X. Feliu Pedrós", "Júlia Tobaruela García"],
             "created_at": datetime.now().isoformat(timespec="seconds"),
             "kpis": {
-                "total_stages": etapes_totals,
-                "theoretical_minimum": min_teoric,
-                "efficiency": f"{eficiencia:.2f}%",
+                "total_stages": total_stages,
+                "theoretical_minimum": theoretical_min,
+                "efficiency": f"{efficiency:.2f}%",
             },
             "constraints": {
                 "sla_limit_ms": sla_limit_ms,
@@ -129,9 +129,9 @@ def main(
                 "final_violations": final_violations,
             },
             "phase_breakdown": {
-                "phase1": etapes_fase1,
-                "phase2": etapes_fase2,
-                "phase3": etapes_fase3,
+                "phase1": phase1_stages,
+                "phase2": phase2_stages,
+                "phase3": phase3_stages,
             },
             "execution_time_seconds": execution_time,
         },
@@ -141,8 +141,8 @@ def main(
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(result_data, f, indent=2)
 
-    print(f"\n Fitxer de resultats desat a: {output_path}")
-    print(f"\n PROCÉS FINALITZAT AMB ÈXIT EN {execution_time} SEGONS")
+    print(f"\nResults saved to: {output_path}")
+    print(f"\nPROCESS COMPLETED SUCCESSFULLY IN {execution_time} SECONDS")
 
     return result_data
 
