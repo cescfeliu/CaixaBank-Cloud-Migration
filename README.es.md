@@ -50,7 +50,7 @@ Los archivos de datos se encuentran alojados en la carpeta `data/` (excluidos de
 ## 📁 Estructura del Proyecto
 
 ```text
-CaixaBank-Tech-Cloud-Migration/
+CaixaBankTech-Cloud-Migration/
 ├── assets/                    # Logotipos y recursos gráficos
 │   ├── logo_caixabanktech_dark.png
 │   └── logo_caixabanktech_light.png
@@ -83,8 +83,8 @@ CaixaBank-Tech-Cloud-Migration/
 
 ### 1. Clonar el repositorio
 ```bash
-git clone https://github.com/cescfeliu/CaixaBank-Tech-Cloud-Migration.git
-cd CaixaBank-Tech-Cloud-Migration
+git clone https://github.com/cescfeliu/CaixaBankTech-Cloud-Migration.git
+cd CaixaBankTech-Cloud-Migration
 ```
 
 ### 2. Crear y activar el entorno virtual

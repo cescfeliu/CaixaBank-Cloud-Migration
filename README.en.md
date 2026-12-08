@@ -50,7 +50,7 @@ The data files are stored in the `data/` directory (excluded from version contro
 ## 📁 Project Structure
 
 ```text
-CaixaBank-Tech-Cloud-Migration/
+CaixaBankTech-Cloud-Migration/
 ├── assets/                    # Logos and graphic assets
 │   ├── logo_caixabanktech_dark.png
 │   └── logo_caixabanktech_light.png
@@ -83,8 +83,8 @@ CaixaBank-Tech-Cloud-Migration/
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/cescfeliu/CaixaBank-Tech-Cloud-Migration.git
-cd CaixaBank-Tech-Cloud-Migration
+git clone https://github.com/cescfeliu/CaixaBankTech-Cloud-Migration.git
+cd CaixaBankTech-Cloud-Migration
 ```
 
 ### 2. Create and activate the virtual environment

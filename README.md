@@ -50,7 +50,7 @@ Els fitxers de dades es troben allotjats a la carpeta `data/` (exclosos del cont
 ## 📁 Estructura del Projecte
 
 ```text
-CaixaBank-Tech-Cloud-Migration/
+CaixaBankTech-Cloud-Migration/
 ├── assets/                    # Logotips i recursos gràfics
 │   ├── logo_caixabanktech_dark.png
 │   └── logo_caixabanktech_light.png
@@ -83,8 +83,8 @@ CaixaBank-Tech-Cloud-Migration/
 
 ### 1. Clonar el repositori
 ```bash
-git clone https://github.com/cescfeliu/CaixaBank-Tech-Cloud-Migration.git
-cd CaixaBank-Tech-Cloud-Migration
+git clone https://github.com/cescfeliu/CaixaBankTech-Cloud-Migration.git
+cd CaixaBankTech-Cloud-Migration
 ```
 
 ### 2. Crear i activar l'entorn virtual
